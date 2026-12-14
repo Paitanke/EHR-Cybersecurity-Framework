@@ -29,7 +29,7 @@ class EHR:
             db.execute('INSERT INTO audit(name,event) VALUES(?,?)',(name[:80],event))
     def read(self,name,role,resource):
         required={'patients':'clinician','audit':'admin'}.get(resource)
-        if role != required:
+        if required is None or role != required:
             self.log(name,'access denied')
             raise PermissionError('Access denied')
         self.log(name,'read '+resource)
