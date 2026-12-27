@@ -1,0 +1,22 @@
+Synthetic database initialised; existing accounts unchanged.
+PASS  Anonymous patient request                   expected 401  actual 401
+PASS  Wrong password                              expected 401  actual 401
+PASS  Valid clinician credentials                 expected 200  actual 200
+PASS  Clinician reads three fictional records     expected 200  actual 200
+PASS  Clinician cannot read audit                 expected 403  actual 403
+PASS  Query role override rejected                expected 403  actual 403
+PASS  Unknown resource denied                     expected 403  actual 403
+PASS  Clinician logout                            expected 200  actual 200
+PASS  Replay after logout denied                  expected 401  actual 401
+PASS  Valid administrator credentials             expected 200  actual 200
+PASS  Administrator cannot read patients          expected 403  actual 403
+PASS  Audit includes success, failure and denial  expected 200  actual 200
+PASS  Header missing on logout                    expected 403  actual 403
+PASS  Administrator logout                        expected 200  actual 200
+
+PERFORMANCE (milliseconds; nearest-rank p95)
+Login        n= 20 median=72.41 p95=77.67 max=84.95
+Record read  n=150 median=0.79 p95=1.00 max=17.74
+Record throughput: 1057.22 requests/s; elapsed 0.142s
+Functional checks: 14/14 passed
+Browser walkthrough not run; use --browser with installed Chromium.

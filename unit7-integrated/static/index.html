@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EHR Security Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f8;color:#173347;font:16px system-ui,sans-serif}
+header{background:#15384b;color:white;padding:24px 5%;display:flex;justify-content:space-between;align-items:center}header strong{font-size:24px}header span{font-size:14px;color:#d0e4e8}main{max-width:1080px;margin:36px auto;padding:0 24px}.notice{padding:14px 18px;border-left:4px solid #148579;background:#e2f2ef;color:#154b45;margin-bottom:24px}section{background:white;border:1px solid #d9e3e9;border-radius:12px;padding:28px;box-shadow:0 2px 8px #1833470b}h1{font-size:30px;margin:0 0 8px}h2{font-size:23px}p{line-height:1.55;color:#455c69}form{max-width:440px;margin:24px 0}label{display:block;font-weight:600;margin:14px 0 6px}input{width:100%;padding:12px;border:1px solid #9cabb6;border-radius:6px;font:inherit}button{background:#086d67;color:white;border:0;border-radius:6px;font:600 15px system-ui;padding:12px 18px;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #d49b28;outline-offset:3px}button.secondary{background:#eaf0f4;color:#173347}form button{margin-top:20px;width:100%}.bar{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0}.top{display:flex;justify-content:space-between;align-items:center;gap:20px}.status{margin:18px 0;padding:14px 16px;border-radius:6px;background:#e3f1ee;color:#14574d}.status.error{background:#fce9e7;color:#a1282a;border-left:4px solid #a1282a}table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:left;background:#e8f1f5}th,td{padding:12px;border-bottom:1px solid #dbe5e9}footer{text-align:center;color:#526878;padding:20px;font-size:13px}[hidden]{display:none!important}.pill{display:inline-block;background:#e2f2ef;color:#14635c;border-radius:16px;padding:4px 11px;font-weight:600}
+</style></head><body><header><strong>EHR Security Lab</strong><span>MSIT 5910 · Patrick Aitanke</span></header><main>
+<div class="notice"><strong>Educational prototype.</strong> Fictional records only. Do not enter real patient information.</div>
+<section id="login"><h1>Secure sign in</h1><p>Enter an authorised demonstration account to continue.</p><form id="loginForm"><label for="username">Username</label><input id="username" autocomplete="username" maxlength="40" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" maxlength="256" required><button type="submit">Sign in</button></form><div id="loginStatus" role="alert" hidden></div></section>
+<section id="dashboard" hidden><div class="top"><div><h1>Security dashboard</h1><p>Signed in as <strong id="who"></strong> <span id="role" class="pill"></span></p></div><button id="logout" class="secondary">Sign out</button></div><div class="bar"><button id="patients">Patient records</button><button id="audit" class="secondary">Audit events</button></div><div id="status" role="status" class="status">Select a resource to review its access policy.</div><div id="results"></div></section></main><footer>Local demonstrator · Authentication, role-based permissions and audit logging</footer>
+<script>
+const $=id=>document.getElementById(id);
+async function request(path, options={}){
+  const response=await fetch(path,{...options,headers:{"X-EHR-Client":"browser","Content-Type":"application/json"}});
+  const data=await response.json();
+  if(!response.ok)throw Error(typeof data.detail==="string"?data.detail:"Request rejected");
+  return data;
+}
+function showStatus(id,message,error=false){
+  const node=$(id);node.hidden=false;node.className="status"+(error?" error":"");node.textContent=message;
+}
+function signedIn(data){
+  $("login").hidden=true;$("dashboard").hidden=false;
+  $("who").textContent=data.username;$("role").textContent=data.role;
+  $("results").replaceChildren();showStatus("status","Select a resource to review its access policy.");
+}
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();$("loginStatus").hidden=true;
+  try{const user=await request("/api/login",{method:"POST",body:JSON.stringify({username:$("username").value,password:$("password").value})});signedIn(user);}
+  catch(err){showStatus("loginStatus",err.message,true);}
+  finally{$("password").value="";}
+});
+async function load(resource){
+  $("results").replaceChildren();
+  try{
+    const data=await request("/api/resources/"+resource);
+    const cols=resource==="patients"?["id","name"]:["username","event","timestamp"];
+    const title=document.createElement("h2");title.textContent=resource==="patients"?"Fictional patient records":"Security audit events";
+    const table=document.createElement("table");const head=table.createTHead().insertRow();
+    for(const col of cols){const th=document.createElement("th");th.scope="col";th.textContent=col;head.append(th);}
+    const tbody=table.createTBody();
+    for(const row of data.rows){const tr=tbody.insertRow();for(const col of cols)tr.insertCell().textContent=row[col];}
+    $("results").append(title,table);showStatus("status","Access granted. "+data.rows.length+" row(s) returned.");
+  }catch(err){showStatus("status",err.message,true);}
+}
+$("patients").onclick=()=>load("patients");$("audit").onclick=()=>load("audit");
+$("logout").onclick=async()=>{try{await request("/api/logout",{method:"POST"});$("dashboard").hidden=true;$("login").hidden=false;$("results").replaceChildren();showStatus("loginStatus","Signed out successfully.");}catch(err){location.reload();}};
+request("/api/me").then(signedIn).catch(()=>{});
+</script></body></html>

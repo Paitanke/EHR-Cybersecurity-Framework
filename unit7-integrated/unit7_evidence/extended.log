@@ -1,0 +1,22 @@
+Synthetic database initialised; existing accounts unchanged.
+PASS SYS01  | system      | 200 + four security headers | observed: 200; cache-control, x-content-type-options, x-frame-options, referrer-policy
+PASS SYS02  | system      | 422 on empty credentials | observed: 422
+PASS SYS03  | system      | HttpOnly + SameSite=Strict + 900s | observed: present
+PASS SYS04  | stability   | 100/100 reads return 200 + 3 rows | observed: 100/100
+PASS SYS05  | performance | p95 <= 2000 ms | observed: 12.22 ms
+PASS SYS06  | integrity   | 100 new audit entries | observed: 100
+PASS SYS07  | recovery    | backup counts match + integrity OK | observed: counts match; integrity ok
+PASS SYS08  | restart     | old token 401 after restart | observed: 401
+PASS SYS09  | restart     | database counts unchanged | observed: {'users': 2, 'patients': 3, 'audit': 101}
+PASS SYS10  | restart     | fresh login + 3 rows | observed: 200/200; 3 rows
+PASS SYS11  | recovery    | restored backup serves admin audit | observed: 200/200; 103 rows
+PASS ACC01  | acceptance  | clinician signs in and sees 3 fictional records | observed: 200/200; 3 rows
+PASS ACC02  | acceptance  | clinician denied audit with clear message | observed: 403: Access denied for your assigned role
+PASS ACC03  | acceptance  | admin can review audit but not patients | observed: 200/403/200; denial logged
+PASS ACC04  | acceptance  | sign out invalidates prior session | observed: 200/401
+PASS SYS12  | system      | read succeeds before expiry, replay denied after TTL | observed: 200/401
+Synthetic database initialised; existing accounts unchanged.
+FAIL SYS13  | fault       | missing required table produces non-200 readiness | observed: health 200; read 500
+FAIL SYS14  | fault       | failed read not logged as completed read | observed: read 500; last audit 'read patients'
+SUMMARY: 16/18 passed; 2 failed
+CONCURRENT METRICS: {"requests": 100, "clients": 4, "good": 100, "p95_ms": 12.22234899999819, "median_ms": 6.392374500002518, "elapsed_s": 0.21808865399999888, "throughput_rps": 458.5291264166384}
