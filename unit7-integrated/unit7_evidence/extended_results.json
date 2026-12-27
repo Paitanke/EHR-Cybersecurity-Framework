@@ -1,0 +1,162 @@
+{
+  "checks": [
+    {
+      "case": "SYS01",
+      "level": "system",
+      "expected": "200 + four security headers",
+      "actual": "200; cache-control, x-content-type-options, x-frame-options, referrer-policy",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "SYS02",
+      "level": "system",
+      "expected": "422 on empty credentials",
+      "actual": "422",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "SYS03",
+      "level": "system",
+      "expected": "HttpOnly + SameSite=Strict + 900s",
+      "actual": "present",
+      "passed": true,
+      "detail": "Secure deliberately off for local loopback HTTP."
+    },
+    {
+      "case": "SYS04",
+      "level": "stability",
+      "expected": "100/100 reads return 200 + 3 rows",
+      "actual": "100/100",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "SYS05",
+      "level": "performance",
+      "expected": "p95 <= 2000 ms",
+      "actual": "12.22 ms",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "SYS06",
+      "level": "integrity",
+      "expected": "100 new audit entries",
+      "actual": "100",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "SYS07",
+      "level": "recovery",
+      "expected": "backup counts match + integrity OK",
+      "actual": "counts match; integrity ok",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "SYS08",
+      "level": "restart",
+      "expected": "old token 401 after restart",
+      "actual": "401",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "SYS09",
+      "level": "restart",
+      "expected": "database counts unchanged",
+      "actual": "{'users': 2, 'patients': 3, 'audit': 101}",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "SYS10",
+      "level": "restart",
+      "expected": "fresh login + 3 rows",
+      "actual": "200/200; 3 rows",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "SYS11",
+      "level": "recovery",
+      "expected": "restored backup serves admin audit",
+      "actual": "200/200; 103 rows",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "ACC01",
+      "level": "acceptance",
+      "expected": "clinician signs in and sees 3 fictional records",
+      "actual": "200/200; 3 rows",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "ACC02",
+      "level": "acceptance",
+      "expected": "clinician denied audit with clear message",
+      "actual": "403: Access denied for your assigned role",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "ACC03",
+      "level": "acceptance",
+      "expected": "admin can review audit but not patients",
+      "actual": "200/403/200; denial logged",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "ACC04",
+      "level": "acceptance",
+      "expected": "sign out invalidates prior session",
+      "actual": "200/401",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "SYS12",
+      "level": "system",
+      "expected": "read succeeds before expiry, replay denied after TTL",
+      "actual": "200/401",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "SYS13",
+      "level": "fault",
+      "expected": "missing required table produces non-200 readiness",
+      "actual": "health 200; read 500",
+      "passed": false,
+      "detail": "Existing health endpoint is liveness only. Proposed readiness criterion not yet met."
+    },
+    {
+      "case": "SYS14",
+      "level": "fault",
+      "expected": "failed read not logged as completed read",
+      "actual": "read 500; last audit 'read patients'",
+      "passed": false,
+      "detail": "Existing audit records authorisation/attempt, not completion. Defect documented for future revision."
+    }
+  ],
+  "performance": {
+    "requests": 100,
+    "clients": 4,
+    "good": 100,
+    "p95_ms": 12.22234899999819,
+    "median_ms": 6.392374500002518,
+    "elapsed_s": 0.21808865399999888,
+    "throughput_rps": 458.5291264166384
+  },
+  "backup_counts": {
+    "users": 2,
+    "patients": 3,
+    "audit": 101
+  }
+}

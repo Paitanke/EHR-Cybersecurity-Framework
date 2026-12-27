@@ -1,0 +1,109 @@
+{
+  "cases": [
+    {
+      "case": "Anonymous patient request",
+      "expected": 401,
+      "actual": 401,
+      "passed": true
+    },
+    {
+      "case": "Wrong password",
+      "expected": 401,
+      "actual": 401,
+      "passed": true
+    },
+    {
+      "case": "Valid clinician credentials",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "case": "Clinician reads three fictional records",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "case": "Clinician cannot read audit",
+      "expected": 403,
+      "actual": 403,
+      "passed": true
+    },
+    {
+      "case": "Query role override rejected",
+      "expected": 403,
+      "actual": 403,
+      "passed": true
+    },
+    {
+      "case": "Unknown resource denied",
+      "expected": 403,
+      "actual": 403,
+      "passed": true
+    },
+    {
+      "case": "Clinician logout",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "case": "Replay after logout denied",
+      "expected": 401,
+      "actual": 401,
+      "passed": true
+    },
+    {
+      "case": "Valid administrator credentials",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "case": "Administrator cannot read patients",
+      "expected": 403,
+      "actual": 403,
+      "passed": true
+    },
+    {
+      "case": "Audit includes success, failure and denial",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "case": "Header missing on logout",
+      "expected": 403,
+      "actual": 403,
+      "passed": true
+    },
+    {
+      "case": "Administrator logout",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    }
+  ],
+  "login": {
+    "n": 20,
+    "mean_ms": 149.88023819999654,
+    "median_ms": 143.53709249999014,
+    "p95_ms": 176.3546470000108,
+    "max_ms": 178.9048560000026
+  },
+  "records": {
+    "n": 150,
+    "mean_ms": 3.117411039999922,
+    "median_ms": 2.498838000001058,
+    "p95_ms": 5.503713999999604,
+    "max_ms": 35.56667399999469
+  },
+  "record_elapsed_s": 0.4720250600000071,
+  "record_throughput_rps": 317.7797382198262,
+  "python": "3.12.16",
+  "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "sqlite": "3.55.0",
+  "cpu": 9,
+  "workload": "single sequential HTTP client, loopback, 1 worker, 3 fictional records"
+}

@@ -1,0 +1,196 @@
+[
+  {
+    "case": "Anonymous patient request",
+    "method": "GET",
+    "path": "/api/resources/patients",
+    "status": 401,
+    "body": {
+      "detail": "Sign in required"
+    }
+  },
+  {
+    "case": "Wrong password",
+    "method": "POST",
+    "path": "/api/login",
+    "status": 401,
+    "body": {
+      "detail": "Invalid username or password"
+    }
+  },
+  {
+    "case": "Valid clinician credentials",
+    "method": "POST",
+    "path": "/api/login",
+    "status": 200,
+    "body": {
+      "username": "clinician",
+      "role": "clinician"
+    }
+  },
+  {
+    "case": "Clinician reads three fictional records",
+    "method": "GET",
+    "path": "/api/resources/patients",
+    "status": 200,
+    "body": {
+      "resource": "patients",
+      "rows": [
+        {
+          "id": 1,
+          "name": "Demo Patient A"
+        },
+        {
+          "id": 2,
+          "name": "Demo Patient B"
+        },
+        {
+          "id": 3,
+          "name": "Demo Patient C"
+        }
+      ]
+    }
+  },
+  {
+    "case": "Clinician cannot read audit",
+    "method": "GET",
+    "path": "/api/resources/audit",
+    "status": 403,
+    "body": {
+      "detail": "Access denied for your assigned role"
+    }
+  },
+  {
+    "case": "Query role override rejected",
+    "method": "GET",
+    "path": "/api/resources/audit?role=admin",
+    "status": 403,
+    "body": {
+      "detail": "Access denied for your assigned role"
+    }
+  },
+  {
+    "case": "Unknown resource denied",
+    "method": "GET",
+    "path": "/api/resources/unknown",
+    "status": 403,
+    "body": {
+      "detail": "Access denied for your assigned role"
+    }
+  },
+  {
+    "case": "Clinician logout",
+    "method": "POST",
+    "path": "/api/logout",
+    "status": 200,
+    "body": {
+      "status": "signed out"
+    }
+  },
+  {
+    "case": "Replay after logout denied",
+    "method": "GET",
+    "path": "/api/resources/patients",
+    "status": 401,
+    "body": {
+      "detail": "Sign in required"
+    }
+  },
+  {
+    "case": "Valid administrator credentials",
+    "method": "POST",
+    "path": "/api/login",
+    "status": 200,
+    "body": {
+      "username": "admin",
+      "role": "admin"
+    }
+  },
+  {
+    "case": "Administrator cannot read patients",
+    "method": "GET",
+    "path": "/api/resources/patients",
+    "status": 403,
+    "body": {
+      "detail": "Access denied for your assigned role"
+    }
+  },
+  {
+    "case": "Audit includes success, failure and denial",
+    "method": "GET",
+    "path": "/api/resources/audit",
+    "status": 200,
+    "body": {
+      "resource": "audit",
+      "rows": [
+        {
+          "username": "clinician",
+          "event": "login failure",
+          "timestamp": "2026-12-26 22:50:22"
+        },
+        {
+          "username": "clinician",
+          "event": "login success",
+          "timestamp": "2026-12-26 22:50:23"
+        },
+        {
+          "username": "clinician",
+          "event": "read patients",
+          "timestamp": "2026-12-26 22:50:23"
+        },
+        {
+          "username": "clinician",
+          "event": "access denied",
+          "timestamp": "2026-12-26 22:50:23"
+        },
+        {
+          "username": "clinician",
+          "event": "access denied",
+          "timestamp": "2026-12-26 22:50:23"
+        },
+        {
+          "username": "clinician",
+          "event": "access denied",
+          "timestamp": "2026-12-26 22:50:23"
+        },
+        {
+          "username": "clinician",
+          "event": "logout",
+          "timestamp": "2026-12-26 22:50:23"
+        },
+        {
+          "username": "admin",
+          "event": "login success",
+          "timestamp": "2026-12-26 22:50:23"
+        },
+        {
+          "username": "admin",
+          "event": "access denied",
+          "timestamp": "2026-12-26 22:50:23"
+        },
+        {
+          "username": "admin",
+          "event": "read audit",
+          "timestamp": "2026-12-26 22:50:23"
+        }
+      ]
+    }
+  },
+  {
+    "case": "Header missing on logout",
+    "method": "POST",
+    "path": "/api/logout",
+    "status": 403,
+    "body": {
+      "detail": "Request rejected"
+    }
+  },
+  {
+    "case": "Administrator logout",
+    "method": "POST",
+    "path": "/api/logout",
+    "status": 200,
+    "body": {
+      "status": "signed out"
+    }
+  }
+]

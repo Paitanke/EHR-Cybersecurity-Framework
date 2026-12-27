@@ -1,0 +1,14 @@
+test_admin_denied (test_units.CoreTests.test_admin_denied) ... ok
+test_allowed_read (test_units.CoreTests.test_allowed_read) ... ok
+test_audit (test_units.CoreTests.test_audit) ... ok
+test_clinician_denied (test_units.CoreTests.test_clinician_denied) ... ok
+test_salted_hash (test_units.CoreTests.test_salted_hash) ... ok
+test_unknown_resource (test_units.CoreTests.test_unknown_resource) ... ok
+test_unknown_user (test_units.CoreTests.test_unknown_user) ... ok
+test_valid_login (test_units.CoreTests.test_valid_login) ... ok
+test_wrong_password (test_units.CoreTests.test_wrong_password) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 3.235s
+
+OK
