@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Patrick Aitanke's MSIT capstone: an evidence-led electronic health records cybersecurity prototype, testing results, and development documentation.">
+  <meta name="theme-color" content="#122c3c">
+  <title>Patrick Aitanke | EHR Cybersecurity Framework</title>
+  <style>
+    :root { --ink:#17303e; --deep:#122c3c; --muted:#536573; --teal:#16645e; --teal-dark:#0c514c; --paper:#f6f8f7; --line:#d6e1df; --white:#fff; --gold:#855b08; --gold-bg:#fff5df; --max:1120px; }
+    *, *::before,*::after { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:var(--paper); color:var(--ink); line-height:1.65; font-size:16px; }
+    h1,h2,h3,p { margin:0; }
+    h1,h2,h3 { line-height:1.22; letter-spacing:-.025em; }
+    h1 { font-size:clamp(2.3rem,5vw,4.3rem); max-width:15ch; font-weight:750; }
+    h2 { font-size:clamp(1.8rem,3.4vw,2.5rem); margin-bottom:1rem; }
+    h3 { font-size:1.15rem; }
+    a { color:var(--teal-dark); text-underline-offset:.2em; }
+    a:hover { color:#0d3532; }
+    a:focus-visible { outline:3px solid #d29a36; outline-offset:4px; border-radius:2px; }
+    .wrap { width:min(var(--max),calc(100% - 3rem)); margin:auto; }
+    .skip-link { position:absolute; top:-100px; left:1rem; background:#fff; color:var(--ink); padding:1rem; z-index:10; }
+    .skip-link:focus { top:.8rem; }
+    header { border-bottom:1px solid #405563; background:var(--deep); color:#fff; }
+    .top { min-height:74px; display:flex; flex-wrap:wrap; align-items:center; gap:1rem 2rem; justify-content:space-between; padding:1rem 0; }
+    .identity { color:#fff; font-weight:720; text-decoration:none; letter-spacing:.01em; }
+    nav { display:flex; flex-wrap:wrap; gap:.35rem 1.35rem; }
+    nav a { color:#e0efed; font-size:.94rem; text-decoration:none; }
+    nav a:hover { color:white; text-decoration:underline; }
+    .hero { background:var(--deep); color:#fff; padding:clamp(3.5rem,8vw,6.7rem) 0; }
+    .hero-layout { display:grid; grid-template-columns:1.35fr .8fr; align-items:center; gap:clamp(2.5rem,6vw,5.5rem); }
+    .kicker { font-size:.78rem; text-transform:uppercase; letter-spacing:.13em; font-weight:720; color:#b6e2da; display:block; margin-bottom:1.1rem; }
+    .hero p { color:#d5e5e9; margin-top:1.35rem; font-size:1.12rem; max-width:57ch; }
+    .actions { display:flex; flex-wrap:wrap; gap:.7rem; margin-top:1.8rem; }
+    .button { display:inline-flex; align-items:center; justify-content:center; padding:.8rem 1.1rem; border-radius:.45rem; font-weight:700; text-decoration:none; line-height:1.3; }
+    .button.primary { background:#c3e6db; color:#14443e; border:1px solid #c3e6db; }
+    .button.primary:hover { background:white; color:#14443e; }
+    .button.secondary { color:#fff; border:1px solid #a7c2c5; }
+    .button.secondary:hover { background:#254757; color:#fff; }
+    .summary { border:1px solid #557883; border-radius:.75rem; padding:1.5rem; background:#1c3b4b; }
+    .summary h2 { font-size:1.05rem; color:#e6f5f3; margin:0 0 1rem; letter-spacing:0; }
+    .summary .large { font-size:clamp(3rem,6vw,4.3rem); color:#d0efdf; font-weight:760; line-height:1.05; letter-spacing:-.045em; }
+    .summary .caption { margin-top:.55rem; font-size:1rem; }
+    .bar { display:flex; width:100%; height:12px; overflow:hidden; border-radius:10px; background:#d18d35; margin:1.05rem 0 .75rem; }
+    .passed { width:95.122%; background:#a8d7c2; }
+    .bar-label { display:flex; justify-content:space-between; gap:.7rem; flex-wrap:wrap; color:#edf4f4; font-size:.85rem; }
+    .summary .meta { border-top:1px solid #557883; margin-top:1.5rem; padding-top:1rem; font-size:.85rem; color:#d5e5e9; }
+    main section { padding:3.5rem 0; border-bottom:1px solid var(--line); scroll-margin-top:1.3rem; }
+    .section-intro { max-width:75ch; color:var(--muted); margin-bottom:1.6rem; }
+    .two { display:grid; grid-template-columns:1fr 1fr; gap:1.2rem; }
+    .panel { background:#fff; border:1px solid var(--line); padding:1.4rem 1.5rem; border-radius:.65rem; }
+    .panel h3 { margin-bottom:.55rem; }
+    .panel p { color:var(--muted); }
+    .stack { display:flex; flex-wrap:wrap; gap:.5rem; margin:1rem 0 0; padding:0; list-style:none; }
+    .stack li { border:1px solid #bfd1cd; background:#eaf3f0; border-radius:50px; padding:.25rem .85rem; color:#164f49; font-size:.86rem; font-weight:650; }
+    .architecture { background:white; border:1px solid var(--line); border-radius:.65rem; padding:1.5rem; margin:0 0 1.3rem; }
+    .flow { display:grid; grid-template-columns:1fr auto 1fr auto 1fr auto 1fr; gap:.65rem; align-items:center; }
+    .step { padding:1rem .85rem; border:1px solid #b9d2cc; border-radius:.4rem; background:#eaf3f0; text-align:center; min-height:116px; display:flex; flex-direction:column; justify-content:center; }
+    .step strong { color:#174d47; display:block; }
+    .step span { display:block; margin-top:.3rem; font-size:.85rem; color:#435c60; }
+    .arrow { color:#467871; font-size:1.5rem; font-weight:700; }
+    .figure-note { font-size:.9rem; color:var(--muted); margin-top:1rem; }
+    .features { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; }
+    .features article { border-top:3px solid var(--teal); }
+    .features p { font-size:.96rem; }
+    .table-wrap { background:white; border:1px solid var(--line); border-radius:.65rem; overflow:auto; margin:1rem 0; }
+    table { width:100%; border-collapse:collapse; min-width:480px; }
+    th,td { padding:.85rem 1.05rem; border-bottom:1px solid var(--line); text-align:left; }
+    th { background:#e3efeb; font-size:.86rem; color:#224e47; }
+    td:nth-child(2),th:nth-child(2) { text-align:right; }
+    td:nth-child(2) { font-variant-numeric:tabular-nums; font-weight:650; }
+    tr:last-child td { border-bottom:0; }
+    tbody tr:last-child { background:#f9fbfa; }
+    .pass { color:var(--teal-dark); font-weight:700; }
+    .open { color:var(--gold); font-weight:700; }
+    .warning { background:var(--gold-bg); border-left:4px solid #c08d28; border-radius:.25rem; padding:1rem 1.25rem; margin-top:1.2rem; }
+    .warning p { margin-top:.45rem; }
+    .evidence { display:grid; grid-template-columns:repeat(2,1fr); gap:1rem; }
+    .evidence a { border:1px solid var(--line); background:white; padding:1.3rem; border-radius:.65rem; text-decoration:none; display:block; }
+    .evidence a:hover { border-color:var(--teal); background:#f0f8f5; }
+    .evidence a strong { display:block; text-decoration:underline; text-underline-offset:.2em; font-size:1.1rem; }
+    .evidence a span { display:block; font-size:.94rem; color:var(--muted); margin-top:.4rem; }
+    ol,ul { margin-top:.6rem; padding-left:1.35rem; }
+    li+li { margin-top:.35rem; } .stack li+li { margin-top:0; }
+    .next { max-width:75ch; }
+    .refs { margin-top:1.35rem; font-size:.9rem; color:var(--muted); }
+    .refs a { font-weight:600; }
+    footer { background:var(--deep); color:#e0e9ec; padding:2.3rem 0; }
+    footer a { color:#d0efdf; }
+    footer p+p { margin-top:.4rem; }
+    @media(max-width:800px) {
+      .hero-layout,.two { grid-template-columns:1fr; }
+      .summary { max-width:550px; }
+      .features { grid-template-columns:1fr 1fr; }
+      .flow { grid-template-columns:1fr; max-width:430px; margin:auto; }
+      .arrow { transform:rotate(90deg); text-align:center; line-height:1; }
+      .step { min-height:auto; }
+    }
+    @media(max-width:540px) {
+      .wrap { width:calc(100% - 2rem); }
+      .hero { padding:3.2rem 0; }
+      main section { padding:2.6rem 0; }
+      .features,.evidence { grid-template-columns:1fr; }
+      .panel,.architecture { padding:1.1rem; }
+      .button { width:100%; }
+      .top { align-items:flex-start; }
+      nav { gap:.45rem 1rem; }
+    }
+    @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to project content</a>
+  <header>
+    <div class="wrap top">
+      <a class="identity" href="#home">Patrick Aitanke</a>
+      <nav aria-label="Portfolio navigation">
+        <a href="#overview">Overview</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#evaluation">Evaluation</a>
+        <a href="#evidence">Project files</a>
+        <a href="#about">About me</a>
+      </nav>
+    </div>
+  </header>
+  <div class="hero" id="home">
+    <div class="wrap hero-layout">
+      <div>
+        <span class="kicker">MSIT capstone · University of the People</span>
+        <h1>EHR Cybersecurity Framework</h1>
+        <p>Protecting electronic health records through controlled access, accountability and evidence-led software engineering.</p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/Paitanke/EHR-Cybersecurity-Framework">View GitHub repository</a>
+          <a class="button secondary" href="https://github.com/Paitanke/EHR-Cybersecurity-Framework/releases/tag/v0.3.0-unit7">View Unit 7 pre-release</a>
+        </div>
+      </div>
+      <aside class="summary" aria-label="Unit 7 evaluation snapshot">
+        <h2>Unit 7 evaluation snapshot</h2>
+        <div class="large">95.1%</div>
+        <p class="caption">39 of 41 named test checks passed.</p>
+        <div class="bar" role="img" aria-label="39 passing and 2 outstanding checks out of 41"><div class="passed"></div></div>
+        <div class="bar-label"><span>39 passed</span><span>2 outstanding</span></div>
+        <p class="meta">Local, synthetic-data prototype. Published pre-release <strong>v0.3.0-unit7</strong>; not approved for clinical use.</p>
+      </aside>
+    </div>
+  </div>
+  <main id="main">
+    <section id="overview">
+      <div class="wrap">
+        <h2>Project overview</h2>
+        <p class="section-intro">Healthcare professionals need dependable access to patient information, while organisations must protect confidentiality, integrity and availability. This capstone explores how complementary cybersecurity safeguards can work together without creating unnecessary barriers to legitimate access.</p>
+        <div class="two">
+          <article class="panel"><h3>My approach</h3><p>I designed and implemented a small, modular EHR demonstrator with distinct clinician and administrator roles. It uses fictional records to show how authentication, resource-level authorisation, session handling and audit logging interact.</p></article>
+          <article class="panel"><h3>Technology stack</h3><p>A same-origin browser interface communicates with a Python API and a local relational database. Version control documents implementation and testing milestones.</p><ul class="stack" aria-label="Technologies used"><li>Python</li><li>FastAPI</li><li>JavaScript</li><li>SQLite</li><li>Git &amp; GitHub</li><li>unittest / HTTPX</li></ul></article>
+        </div>
+      </div>
+    </section>
+    <section id="architecture">
+      <div class="wrap">
+        <h2>System architecture</h2>
+        <p class="section-intro">A layered design keeps user interaction, application services, access decisions and persistence distinct. The API enforces authorisation server-side rather than relying on the interface to hide restricted resources.</p>
+        <figure class="architecture">
+          <div class="flow" role="group" aria-label="Simplified implemented request path">
+            <div class="step"><strong>Browser interface</strong><span>HTML &amp; JavaScript<br>Clinician / admin</span></div>
+            <span class="arrow" aria-hidden="true">→</span>
+            <div class="step"><strong>FastAPI</strong><span>Login, session identity,<br>resource endpoints</span></div>
+            <span class="arrow" aria-hidden="true">→</span>
+            <div class="step"><strong>Security core</strong><span>Authentication,<br>RBAC and audit</span></div>
+            <span class="arrow" aria-hidden="true">→</span>
+            <div class="step"><strong>SQLite</strong><span>Fictional users,<br>records and audit events</span></div>
+          </div>
+          <figcaption class="figure-note">Simplified local request path. <a href="https://github.com/Paitanke/EHR-Cybersecurity-Framework/blob/v0.3.0-unit7/unit7-integrated/unit7_evidence/as_built_architecture.png">Open the detailed as-built architecture diagram.</a></figcaption>
+        </figure>
+        <div class="features">
+          <article class="panel"><h3>Authentication</h3><p>Salted PBKDF2-HMAC-SHA256 password verification and server-side session identity.</p></article>
+          <article class="panel"><h3>Access control</h3><p>Resource-based role permissions separate clinician access to synthetic patient records from administrative access to audit events.</p></article>
+          <article class="panel"><h3>Audit and recovery</h3><p>Login and access events are logged; backup integrity, restart behaviour and session expiry were evaluated in controlled conditions.</p></article>
+        </div>
+      </div>
+    </section>
+    <section id="evaluation">
+      <div class="wrap">
+        <h2>Testing and evaluation</h2>
+        <p class="section-intro">Unit 7 used automated component tests, HTTP integration checks, system and stability checks, scripted acceptance scenarios and fault-injection criteria. All tests used fictional accounts and records in a local environment.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable consolidated testing results">
+          <table>
+            <thead><tr><th scope="col">Test level</th><th scope="col">Passed / total</th><th scope="col">Result</th></tr></thead>
+            <tbody>
+              <tr><td>Component</td><td>9 / 9</td><td class="pass">Passed</td></tr>
+              <tr><td>HTTP integration</td><td>14 / 14</td><td class="pass">Passed</td></tr>
+              <tr><td>System / stability</td><td>12 / 12</td><td class="pass">Passed</td></tr>
+              <tr><td>Scripted acceptance</td><td>4 / 4</td><td class="pass">Passed</td></tr>
+              <tr><td>Fault criteria</td><td>0 / 2</td><td class="open">Outstanding</td></tr>
+              <tr><td><strong>Total named checks</strong></td><td><strong>39 / 41</strong></td><td><strong>95.1%</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="figure-note">Source: recorded Unit 7 test evidence. Counts summarise named checks, which may overlap. Acceptance scenarios were developer-executed and do not represent stakeholder approval. The local concurrent-read test returned 100 of 100 expected responses.</p>
+        <div class="warning"><h3>Findings still to resolve</h3><p>The readiness endpoint did not detect a missing database table, and an audit read event was recorded when the read failed. These issues must be corrected and retested before promoting the prototype to staging. Production deployment, independent security assessment and live clinical validation are outside the verified scope.</p></div>
+      </div>
+    </section>
+    <section id="evidence">
+      <div class="wrap">
+        <h2>Project files and evidence</h2>
+        <p class="section-intro">A reviewer can inspect the published version, development history, test output and setup instructions directly.</p>
+        <div class="evidence">
+          <a href="https://github.com/Paitanke/EHR-Cybersecurity-Framework/tree/main/unit7-integrated"><strong>Integrated prototype</strong><span>Python source, API, browser interface, configuration and dependencies.</span></a>
+          <a href="https://github.com/Paitanke/EHR-Cybersecurity-Framework/blob/v0.3.0-unit7/unit7-integrated/README.md"><strong>Local setup guide (README)</strong><span>Installation, synthetic data seeding and reproducible evaluation commands.</span></a>
+          <a href="https://github.com/Paitanke/EHR-Cybersecurity-Framework/tree/v0.3.0-unit7/unit7-integrated/unit7_evidence"><strong>Testing evidence and diagrams</strong><span>Actual logs, architecture diagrams, code and output captures, and performance measurements.</span></a>
+          <a href="https://github.com/Paitanke/EHR-Cybersecurity-Framework/blob/v0.3.0-unit7/unit7-integrated/unit7_evidence/extended_results.json"><strong>Extended system test results</strong><span>Machine-readable observations and recorded limitations.</span></a>
+          <a href="https://github.com/Paitanke/EHR-Cybersecurity-Framework/pull/1"><strong>Pull request #1</strong><span>Unit 7 integration into main: 58 changed files, merge commit c17fab7.</span></a>
+          <a href="https://github.com/Paitanke/EHR-Cybersecurity-Framework/releases/tag/v0.3.0-unit7"><strong>Version v0.3.0-unit7</strong><span>Published academic pre-release and development milestone.</span></a>
+        </div>
+        <p class="figure-note">GitHub Pages hosts this static portfolio, not the FastAPI clinical-data demonstrator. To examine the working prototype, follow the repository's local setup instructions. Never enter real patient data or live credentials.</p>
+      </div>
+    </section>
+    <section id="about">
+      <div class="wrap">
+        <h2>About me and professional reflection</h2>
+        <p class="section-intro">I am Patrick Aitanke, an MSIT student with a background in petroleum engineering, banking and UK health and social care. My capstone reflects my interest in cybersecurity and my commitment to practical, responsible technology that protects sensitive information.</p>
+        <div class="two">
+          <article class="panel"><h3>Competencies demonstrated</h3><ul><li>Requirements and risk analysis</li><li>Secure software architecture and database design</li><li>API integration and automated testing</li><li>Git branching, release management and documentation</li><li>Ethical reasoning and evidence-based evaluation</li></ul></article>
+          <article class="panel"><h3>Future improvements</h3><ul><li>Strengthen readiness checks and accurate audit outcomes.</li><li>Add appropriately designed MFA and rate limiting.</li><li>Evaluate secure deployment, encryption and recovery.</li><li>Extend accessibility and obtain authorised user feedback.</li></ul></article>
+        </div>
+        <div class="refs">
+          <strong>Selected design and evaluation references:</strong>
+          <a href="https://www.nist.gov/publications/nist-cybersecurity-framework-csf-20">NIST Cybersecurity Framework 2.0 (2024)</a>;
+          <a href="https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf">ISTQB Foundation Level Syllabus (2024)</a>;
+          <a href="https://pressbooks.ulib.csuohio.edu/projectmanagement2ndedition/">Oguz, Project Management (2025)</a>.
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <p><strong>Patrick Aitanke</strong> · MSIT capstone portfolio</p>
+      <p><a href="https://github.com/Paitanke">GitHub profile</a> · <a href="https://github.com/Paitanke/EHR-Cybersecurity-Framework">Project repository</a></p>
+      <p>Academic cybersecurity prototype. Synthetic data only.</p>
+    </div>
+  </footer>
+</body>
+</html>
